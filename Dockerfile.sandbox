@@ -1,0 +1,14 @@
+# Sandbox image used by aca/sandbox.py to execute model-generated tests.
+# It is intentionally minimal and is always run with `--network none`,
+# a memory cap, a CPU cap, and a wall-clock timeout.
+FROM python:3.11-slim
+
+# Pre-install the test runner so the container needs no network at run time.
+RUN pip install --no-cache-dir pytest
+
+# Drop root: generated code runs as an unprivileged user.
+RUN useradd --create-home runner
+USER runner
+WORKDIR /sandbox
+
+CMD ["python", "-m", "pytest", "-q"]
